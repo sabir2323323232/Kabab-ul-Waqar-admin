@@ -1,0 +1,1503 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kabab ul Waqar — Live Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0d0c;
+      --surface: #181412;
+      --surface-2: #221c19;
+      --surface-3: #2c2420;
+      --border: rgba(255, 224, 185, 0.12);
+      --text: #fbf6ef;
+      --muted: #b8a898;
+      --accent: #f59e0b;
+      --accent-2: #ea580c;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --purple: #a855f7;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, rgba(234, 88, 12, 0.14), transparent 36%),
+                  radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.08), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: rgba(20, 16, 14, 0.96);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px;
+    }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #16100b;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.35);
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 11px; color: var(--muted); }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: 0.16s ease;
+      text-align: left;
+    }
+    .nav button:hover { background: var(--surface-2); color: var(--text); }
+    .nav button.active {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(234, 88, 12, 0.12));
+      color: #ffd58a;
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
+    }
+    .nav-label { display: flex; align-items: center; gap: 10px; }
+    .count-badge {
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent-2);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .count-badge.muted { background: var(--surface-3); color: var(--muted); }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .status-row { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+    }
+    .dot.live { background: var(--green); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2); }
+    .dot.err { background: var(--red); box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2); }
+
+    /* Main */
+    .main {
+      padding: 22px 24px 90px;
+      max-width: 1420px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .topbar h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .topbar p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-3); border-color: rgba(255, 224, 185, 0.26); }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #16100b;
+      border: 0;
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.28);
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.success { background: rgba(34, 197, 94, 0.18); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
+    .btn.info { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.32); }
+    .btn.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.32); }
+    .btn.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.32); }
+    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    /* KPI grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .kpi.gold .kpi-val { color: #fcd34d; }
+    .kpi.green .kpi-val { color: #86efac; }
+    .kpi.blue .kpi-val { color: #7dd3fc; }
+    .kpi.orange .kpi-val { color: #fdba74; }
+
+    /* Panels & cards */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .panel-title { font-size: 16px; font-weight: 800; }
+
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    input, select, textarea {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(245, 158, 11, 0.6);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+    }
+    textarea { resize: vertical; min-height: 70px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+
+    /* Order / Bill Cards */
+    .order-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .order-card.status-pending { border-color: rgba(245, 158, 11, 0.55); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2); }
+    .order-card.status-preparing { border-color: rgba(56, 189, 248, 0.45); }
+    .order-card.status-ready { border-color: rgba(168, 85, 247, 0.45); }
+    .order-card.status-served, .order-card.status-paid { opacity: 0.85; border-color: rgba(34, 197, 94, 0.35); }
+    .order-card.status-requested { border-color: rgba(239, 68, 68, 0.55); }
+
+    .order-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .table-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .status-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .pill-pending, .pill-requested { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .pill-preparing, .pill-sent { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .pill-ready { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+    .pill-served, .pill-paid, .pill-active, .pill-finished { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .pill-off, .pill-used { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .pill-playing { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .pill-waiting { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+
+    .items-list {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+    }
+    .item-line { display: flex; justify-content: space-between; gap: 10px; }
+    .note-box {
+      font-size: 12px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid var(--accent);
+      padding: 7px 10px;
+      border-radius: 6px;
+    }
+    .order-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .price-lg { font-size: 18px; font-weight: 800; color: #fcd34d; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    /* Menu / Offer Cards */
+    .media-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .media-img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      background: #14100e;
+      display: block;
+    }
+    .media-body { padding: 13px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .media-title { font-size: 15px; font-weight: 800; }
+    .media-desc { font-size: 12.5px; color: var(--muted); }
+    .media-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .field label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; padding-top: 22px; }
+    .checkbox-row input { width: 17px; height: 17px; accent-color: var(--accent); }
+
+    /* Tabs Visibility */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 14px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 100;
+      max-width: 340px;
+    }
+    .toast {
+      background: #1f1916;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--text);
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      animation: pop 0.2s ease;
+    }
+    @keyframes pop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Mobile nav */
+    .mobile-bar { display: none; }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 14px 12px 92px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .mobile-bar {
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        background: #14100e;
+        border-top: 1px solid var(--border);
+        display: flex;
+        overflow-x: auto;
+        gap: 4px;
+        padding: 8px;
+        z-index: 50;
+      }
+      .mobile-bar button {
+        flex: 0 0 auto;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 8px 11px;
+        border-radius: 10px;
+        font: inherit;
+        font-size: 11.5px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+      }
+      .mobile-bar button.active { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">K</div>
+        <div>
+          <h1>Kabab ul Waqar</h1>
+          <p>Live Admin Panel</p>
+        </div>
+      </div>
+
+      <nav class="nav" id="desktopNav">
+        <button data-tab="dashboard" class="active"><span class="nav-label">Dashboard</span></button>
+        <button data-tab="orders"><span class="nav-label">Live Orders</span><span class="count-badge" id="badgeOrders">0</span></button>
+        <button data-tab="bills"><span class="nav-label">Bill Requests</span><span class="count-badge" id="badgeBills">0</span></button>
+        <button data-tab="users"><span class="nav-label">Users</span><span class="count-badge muted" id="badgeUsers">0</span></button>
+        <button data-tab="menu"><span class="nav-label">Menu Manager</span><span class="count-badge muted" id="badgeMenu">0</span></button>
+        <button data-tab="offers"><span class="nav-label">Offers</span><span class="count-badge muted" id="badgeOffers">0</span></button>
+        <button data-tab="redemptions"><span class="nav-label">Redemptions</span><span class="count-badge muted" id="badgeRedemptions">0</span></button>
+        <button data-tab="pool"><span class="nav-label">8 Ball Pool</span><span class="count-badge muted" id="badgePool">0</span></button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="status-row">
+          <span class="dot" id="connDot"></span>
+          <span id="connText">Connecting...</span>
+        </div>
+        <div style="color:var(--muted); font-size:11px;">Project: sabi-3ea84</div>
+        <button class="btn sm" id="soundBtnSide">Sound Alert: ON</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <p id="pageSub">Real-time orders, earnings, bills aur poora control</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn sm" id="soundBtnTop">Alert Sound: ON</button>
+          <button class="btn sm" id="testChimeBtn">Test Sound</button>
+          <button class="btn sm primary" id="exportBtn">Export Orders CSV</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="section active" id="sec-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi orange">
+            <div class="kpi-label">Aaj ke Orders</div>
+            <div class="kpi-val" id="kpiTodayOrders">0</div>
+            <div class="kpi-sub" id="kpiPendingSub">0 pending</div>
+          </div>
+          <div class="kpi gold">
+            <div class="kpi-label">Aaj ki Earning</div>
+            <div class="kpi-val" id="kpiTodayEarning">Rs. 0</div>
+            <div class="kpi-sub">Total daily sale</div>
+          </div>
+          <div class="kpi green">
+            <div class="kpi-label">All-Time Earning</div>
+            <div class="kpi-val" id="kpiTotalEarning">Rs. 0</div>
+            <div class="kpi-sub" id="kpiTotalOrdersSub">0 total orders</div>
+          </div>
+          <div class="kpi blue">
+            <div class="kpi-label">Pending Bills</div>
+            <div class="kpi-val" id="kpiPendingBills">0</div>
+            <div class="kpi-sub" id="kpiPaidBillsSub">0 paid bills</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Registered Users</div>
+            <div class="kpi-val" id="kpiUsers">0</div>
+            <div class="kpi-sub" id="kpiActiveMenuSub">0 menu items</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Active Pool Rooms</div>
+            <div class="kpi-val" id="kpiPoolRooms">0</div>
+            <div class="kpi-sub" id="kpiPoolPlayersSub">0 pool players</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Latest Live Orders</div>
+              <button class="btn sm" data-jump="orders">All Orders</button>
+            </div>
+            <div id="dashOrdersList" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Pending Bill Requests</div>
+              <button class="btn sm" data-jump="bills">All Bills</button>
+            </div>
+            <div id="dashBillsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORDERS -->
+      <section class="section" id="sec-orders">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="filter-row" id="orderFilters">
+              <button class="chip active" data-filter="all">All</button>
+              <button class="chip" data-filter="pending">Pending</button>
+              <button class="chip" data-filter="preparing">Preparing</button>
+              <button class="chip" data-filter="ready">Ready</button>
+              <button class="chip" data-filter="served">Served</button>
+            </div>
+            <div style="min-width:220px; max-width:300px; width:100%;">
+              <input type="search" id="orderSearch" placeholder="Table, name ya item search karein..." />
+            </div>
+          </div>
+          <div class="grid-3" id="ordersGrid"></div>
+        </div>
+      </section>
+
+      <!-- BILL REQUESTS -->
+      <section class="section" id="sec-bills">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="filter-row" id="billFilters">
+              <button class="chip active" data-filter="all">All</button>
+              <button class="chip" data-filter="requested">Requested</button>
+              <button class="chip" data-filter="sent">Sent</button>
+              <button class="chip" data-filter="paid">Paid</button>
+            </div>
+          </div>
+          <div class="grid-3" id="billsGrid"></div>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section class="section" id="sec-users">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Registered / Login Users</div>
+            <div style="min-width:230px; max-width:320px; width:100%;">
+              <input type="search" id="userSearch" placeholder="Name, phone, email ya city search..." />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Phone / Email</th>
+                  <th>City / Table</th>
+                  <th>Orders</th>
+                  <th>Total Spent</th>
+                  <th>Points</th>
+                  <th>Adjust Points</th>
+                </tr>
+              </thead>
+              <tbody id="usersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MENU MANAGER -->
+      <section class="section" id="sec-menu">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title" id="menuFormTitle">Naya Menu Item Add Karein</div>
+            <button class="btn sm" id="menuCancelEdit" style="display:none;">Cancel Edit</button>
+          </div>
+          <form id="menuForm">
+            <input type="hidden" id="menuId" />
+            <div class="form-grid">
+              <div class="field"><label>Item Name *</label><input id="menuName" required placeholder="Beef Seekh Kabab" /></div>
+              <div class="field"><label>Price (Rs.) *</label><input id="menuPrice" type="number" min="0" required placeholder="350" /></div>
+              <div class="field">
+                <label>Category *</label>
+                <select id="menuCategory">
+                  <option value="Kababs">Kababs</option>
+                  <option value="Buns & Pao">Buns &amp; Pao</option>
+                  <option value="Sides">Sides</option>
+                  <option value="Drinks">Drinks</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Spice Level</label>
+                <select id="menuSpice">
+                  <option value="Mild">Mild</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Spicy">Spicy</option>
+                </select>
+              </div>
+              <div class="field"><label>Short Desc</label><input id="menuShort" placeholder="Charcoal grilled fresh kabab" /></div>
+              <div class="field"><label>Serving Note</label><input id="menuServing" placeholder="With green chutney & salad" /></div>
+              <div class="field"><label>Sort Order</label><input id="menuSort" type="number" placeholder="1" /></div>
+              <div class="field"><label>Image URL</label><input id="menuImage" placeholder="https://..." /></div>
+              <div class="checkbox-row"><input id="menuAvailable" type="checkbox" checked /><label for="menuAvailable" style="margin:0; cursor:pointer;">Available (Stock mein hai)</label></div>
+            </div>
+            <div class="field" style="margin-bottom:12px;"><label>Full Description</label><textarea id="menuDesc" placeholder="Complete item details..."></textarea></div>
+            <button class="btn primary" type="submit" id="menuSaveBtn">Menu Item Save Karein</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Existing Menu Items</div>
+            <div style="min-width:220px;"><input type="search" id="menuSearch" placeholder="Menu item search..." /></div>
+          </div>
+          <div class="grid-3" id="menuGrid"></div>
+        </div>
+      </section>
+
+      <!-- OFFERS -->
+      <section class="section" id="sec-offers">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title" id="offerFormTitle">Nayi Special Offer Add Karein</div>
+            <button class="btn sm" id="offerCancelEdit" style="display:none;">Cancel Edit</button>
+          </div>
+          <form id="offerForm">
+            <input type="hidden" id="offerId" />
+            <div class="form-grid">
+              <div class="field"><label>Offer Title *</label><input id="offerTitle" required placeholder="Family BBQ Platter" /></div>
+              <div class="field"><label>Offer Price (Rs.) *</label><input id="offerPrice" type="number" min="0" required placeholder="1990" /></div>
+              <div class="field"><label>Old Price (Rs.)</label><input id="offerOldPrice" type="number" min="0" placeholder="2500" /></div>
+              <div class="field"><label>Discount Label</label><input id="offerLabel" placeholder="20% OFF" /></div>
+              <div class="field"><label>Image URL</label><input id="offerImage" placeholder="https://..." /></div>
+              <div class="checkbox-row"><input id="offerActive" type="checkbox" checked /><label for="offerActive" style="margin:0; cursor:pointer;">Offer Active</label></div>
+            </div>
+            <div class="field" style="margin-bottom:12px;"><label>Description</label><textarea id="offerDesc" placeholder="Offer mein kya shamil hai..."></textarea></div>
+            <button class="btn primary" type="submit" id="offerSaveBtn">Offer Save Karein</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom:14px;">All Offers</div>
+          <div class="grid-3" id="offersGrid"></div>
+        </div>
+      </section>
+
+      <!-- REDEMPTIONS -->
+      <section class="section" id="sec-redemptions">
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom:14px;">Reward Voucher Redemptions</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Coupon</th>
+                  <th>Customer</th>
+                  <th>Voucher</th>
+                  <th>Points</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="redemptionsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 BALL POOL LIVE -->
+      <section class="section" id="sec-pool">
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom:14px;">Live 8 Ball Pool Rooms</div>
+          <div class="grid-3" id="poolRoomsGrid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom:14px;">8 Ball Pool Top Players Leaderboard</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Player ID</th>
+                  <th>Level</th>
+                  <th>Coins</th>
+                  <th>Wins</th>
+                  <th>Losses</th>
+                  <th>Potted</th>
+                  <th>Best Streak</th>
+                </tr>
+              </thead>
+              <tbody id="poolPlayersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bar" id="mobileNav">
+    <button data-tab="dashboard" class="active">Dashboard</button>
+    <button data-tab="orders">Orders (<span id="mOrders">0</span>)</button>
+    <button data-tab="bills">Bills (<span id="mBills">0</span>)</button>
+    <button data-tab="users">Users</button>
+    <button data-tab="menu">Menu</button>
+    <button data-tab="offers">Offers</button>
+    <button data-tab="redemptions">Coupons</button>
+    <button data-tab="pool">Pool</button>
+  </nav>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      push,
+      set,
+      update,
+      remove,
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyC0ufsDkglGIXuU8Tj3wg4-yexoI6oxBm4',
+      authDomain: 'sabi-3ea84.firebaseapp.com',
+      databaseURL: 'https://sabi-3ea84-default-rtdb.firebaseio.com',
+      projectId: 'sabi-3ea84',
+      storageBucket: 'sabi-3ea84.firebasestorage.app',
+      messagingSenderId: '124632688151',
+      appId: '1:124632688151:web:b4804b0cc7f301d30d9e52',
+      measurementId: 'G-837LHT24Y3',
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // State
+    const state = {
+      tab: 'dashboard',
+      soundOn: true,
+      orderFilter: 'all',
+      orderSearch: '',
+      billFilter: 'all',
+      userSearch: '',
+      menuSearch: '',
+      orders: [],
+      bills: [],
+      users: [],
+      menu: [],
+      offers: [],
+      redemptions: [],
+      poolRooms: [],
+      poolProfiles: [],
+      knownOrderIds: new Set(),
+      knownBillIds: new Set(),
+      ordersLoadedOnce: false,
+      billsLoadedOnce: false,
+    };
+
+    const tabMeta = {
+      dashboard: ['Dashboard', 'Real-time orders, earnings, bills aur poora control'],
+      orders: ['Live Orders', 'Har table ka order confirm aur status update karein'],
+      bills: ['Bill Requests', 'Customer bill requests dekhein, message bhejein aur paid mark karein'],
+      users: ['Users', 'Registered / logged-in users aur loyalty points manage karein'],
+      menu: ['Menu Manager', 'Menu items add, edit, stock toggle aur delete karein'],
+      offers: ['Special Offers', 'Homepage offers aur deals control karein'],
+      redemptions: ['Reward Redemptions', 'Redeemed coupons verify aur used mark karein'],
+      pool: ['8 Ball Pool Live', 'Online rooms aur players leaderboard monitor karein'],
+    };
+
+    // Helpers
+    const esc = (v) => String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    const safeImg = (url) => {
+      const s = String(url ?? '').trim();
+      if (/^(https?:\/\/|data:image\/)/i.test(s)) return s;
+      return '';
+    };
+
+    const fmtRs = (n) => 'Rs. ' + Number(n || 0).toLocaleString('en-PK');
+    const fmtTime = (ts) => {
+      if (!ts) return '—';
+      const d = new Date(Number(ts));
+      if (isNaN(d.getTime())) return '—';
+      return d.toLocaleString('en-PK', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    };
+    const isToday = (ts) => {
+      if (!ts) return false;
+      const d = new Date(Number(ts));
+      const now = new Date();
+      return d.getFullYear() === now.getFullYear()
+        && d.getMonth() === now.getMonth()
+        && d.getDate() === now.getDate();
+    };
+
+    const objToArr = (val) => {
+      if (!val || typeof val !== 'object') return [];
+      return Object.entries(val).map(([id, item]) => ({ id, ...(item || {}) }));
+    };
+
+    function toast(msg) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      document.getElementById('toastWrap').appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    function playChime() {
+      if (!state.soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [660, 880, 1046];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + i * 0.1 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.1);
+          osc.stop(ctx.currentTime + i * 0.1 + 0.3);
+        });
+      } catch (_) {}
+    }
+
+    function syncSoundButtons() {
+      const txt = state.soundOn ? 'Sound Alert: ON' : 'Sound Alert: OFF';
+      document.getElementById('soundBtnSide').textContent = txt;
+      document.getElementById('soundBtnTop').textContent = txt;
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.section').forEach((s) => s.classList.remove('active'));
+      const activeSec = document.getElementById('sec-' + tab);
+      if (activeSec) activeSec.classList.add('active');
+      document.querySelectorAll('#desktopNav button, #mobileNav button').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      const [title, sub] = tabMeta[tab] || ['Admin', ''];
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('pageSub').textContent = sub;
+    }
+
+    // Connection Monitor
+    onValue(ref(db, '.info/connected'), (snap) => {
+      const ok = snap.val() === true;
+      const dot = document.getElementById('connDot');
+      const txt = document.getElementById('connText');
+      dot.className = ok ? 'dot live' : 'dot err';
+      txt.textContent = ok ? 'Firebase Live' : 'Reconnecting...';
+    });
+
+    // Firebase Subscriptions
+    onValue(ref(db, 'orders'), (snap) => {
+      const list = objToArr(snap.val()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      if (state.ordersLoadedOnce) {
+        const fresh = list.filter((o) => !state.knownOrderIds.has(o.id));
+        if (fresh.length > 0) {
+          playChime();
+          fresh.slice(0, 2).forEach((o) => toast(`Naya Order! ${o.tableName || 'Table'} — ${fmtRs(o.totalAmount)}`));
+        }
+      }
+      state.knownOrderIds = new Set(list.map((o) => o.id));
+      state.ordersLoadedOnce = true;
+      state.orders = list;
+      renderAll();
+    });
+
+    onValue(ref(db, 'billRequests'), (snap) => {
+      const list = objToArr(snap.val()).sort((a, b) => Number(b.requestedAt || b.updatedAt || 0) - Number(a.requestedAt || a.updatedAt || 0));
+      if (state.billsLoadedOnce) {
+        const fresh = list.filter((b) => !state.knownBillIds.has(b.id));
+        if (fresh.length > 0) {
+          playChime();
+          fresh.slice(0, 2).forEach((b) => toast(`Bill Request! ${b.tableName || 'Table'} — ${fmtRs(b.totalAmount)}`));
+        }
+      }
+      state.knownBillIds = new Set(list.map((b) => b.id));
+      state.billsLoadedOnce = true;
+      state.bills = list;
+      renderAll();
+    });
+
+    onValue(ref(db, 'users'), (snap) => {
+      state.users = objToArr(snap.val()).sort((a, b) => Number(b.registeredAt || b.createdAt || 0) - Number(a.registeredAt || a.createdAt || 0));
+      renderAll();
+    });
+
+    onValue(ref(db, 'menu'), (snap) => {
+      state.menu = objToArr(snap.val()).sort((a, b) => Number(a.sortOrder ?? 999) - Number(b.sortOrder ?? 999));
+      renderAll();
+    });
+
+    onValue(ref(db, 'offers'), (snap) => {
+      state.offers = objToArr(snap.val()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      renderAll();
+    });
+
+    onValue(ref(db, 'redemptions'), (snap) => {
+      state.redemptions = objToArr(snap.val()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      renderAll();
+    });
+
+    onValue(ref(db, 'poolRooms'), (snap) => {
+      state.poolRooms = objToArr(snap.val()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      renderAll();
+    });
+
+    onValue(ref(db, 'poolProfiles'), (snap) => {
+      state.poolProfiles = objToArr(snap.val()).sort((a, b) => (Number(b.wins || 0) - Number(a.wins || 0)) || (Number(b.coins || 0) - Number(a.coins || 0)));
+      renderAll();
+    });
+
+    // Renderers
+    function renderOrderCard(o) {
+      const items = Array.isArray(o.items) ? o.items : objToArr(o.items);
+      const itemsHtml = items.length
+        ? items.map((it) => `<div class="item-line"><span>${esc(it.quantity)}x ${esc(it.name)}</span><span>${fmtRs(Number(it.price || 0) * Number(it.quantity || 1))}</span></div>`).join('')
+        : `<div style="color:var(--muted); font-size:12px;">Custom order (note dekhein)</div>`;
+      const st = o.status || 'pending';
+      return `
+        <article class="order-card status-${esc(st)}">
+          <div class="order-top">
+            <div>
+              <span class="table-tag">${esc(o.tableName || 'No Table')}</span>
+              <div style="font-weight:800; margin-top:6px;">${esc(o.customerName || 'Guest Customer')}</div>
+              <div style="font-size:11.5px; color:var(--muted);">${fmtTime(o.createdAt)} • ${esc(o.source || 'menu')}</div>
+            </div>
+            <span class="status-pill pill-${esc(st)}">${esc(st)}</span>
+          </div>
+          <div class="items-list">${itemsHtml}</div>
+          ${o.customNote ? `<div class="note-box">Note: ${esc(o.customNote)}</div>` : ''}
+          ${o.billRequested ? `<div style="font-size:11.5px; color:#fca5a5; font-weight:700;">Bill requested by customer</div>` : ''}
+          <div class="order-foot">
+            <div class="price-lg">${fmtRs(o.totalAmount)}</div>
+            <div class="actions">
+              ${st === 'pending' ? `<button class="btn sm info" data-order-status="${esc(o.id)}" data-status="preparing">Confirm</button>` : ''}
+              ${st === 'preparing' ? `<button class="btn sm warn" data-order-status="${esc(o.id)}" data-status="ready">Ready</button>` : ''}
+              ${st !== 'served' ? `<button class="btn sm success" data-order-status="${esc(o.id)}" data-status="served">Served</button>` : ''}
+              <button class="btn sm danger" data-order-del="${esc(o.id)}">Del</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderBillCard(b) {
+      const items = Array.isArray(b.itemsSummary) ? b.itemsSummary : objToArr(b.itemsSummary);
+      const notes = Array.isArray(b.customNotes) ? b.customNotes : objToArr(b.customNotes).map((x) => typeof x === 'string' ? x : '').filter(Boolean);
+      const st = b.status || 'requested';
+      const itemsHtml = items.length
+        ? items.map((it) => `<div class="item-line"><span>${esc(it.quantity)}x ${esc(it.name)}</span><span>${fmtRs(Number(it.price || 0) * Number(it.quantity || 1))}</span></div>`).join('')
+        : `<div style="color:var(--muted); font-size:12px;">No itemized lines</div>`;
+      return `
+        <article class="order-card status-${esc(st)}">
+          <div class="order-top">
+            <div>
+              <span class="table-tag">${esc(b.tableName || 'Table')}</span>
+              <div style="font-weight:800; margin-top:6px;">${esc(b.customerName || 'Guest Customer')}</div>
+              <div style="font-size:11.5px; color:var(--muted);">${fmtTime(b.requestedAt || b.updatedAt)}</div>
+            </div>
+            <span class="status-pill pill-${esc(st)}">${esc(st)}</span>
+          </div>
+          <div class="items-list">${itemsHtml}</div>
+          ${notes.length ? `<div class="note-box">${notes.map((n) => esc(n)).join(' | ')}</div>` : ''}
+          <input type="text" data-bill-msg="${esc(b.id)}" value="${esc(b.adminMessage || '')}" placeholder="Admin reply (e.g. Bill table par aa raha hai)" />
+          <div class="order-foot">
+            <div class="price-lg">${fmtRs(b.totalAmount)}</div>
+            <div class="actions">
+              ${st !== 'paid' ? `<button class="btn sm info" data-bill-action="${esc(b.id)}" data-status="sent">Bill Bhejo</button>` : ''}
+              ${st !== 'paid' ? `<button class="btn sm success" data-bill-action="${esc(b.id)}" data-status="paid">Paid Mark</button>` : ''}
+              <button class="btn sm danger" data-bill-del="${esc(b.id)}">Del</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAll() {
+      const todayOrders = state.orders.filter((o) => isToday(o.createdAt));
+      const pendingOrders = state.orders.filter((o) => (o.status || 'pending') === 'pending');
+      const todayEarning = todayOrders.reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+      const totalEarning = state.orders.reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+      const pendingBills = state.bills.filter((b) => (b.status || 'requested') !== 'paid');
+      const paidBills = state.bills.filter((b) => b.status === 'paid');
+      const activePoolRooms = state.poolRooms.filter((r) => r.status !== 'finished');
+
+      // Badges
+      document.getElementById('badgeOrders').textContent = pendingOrders.length;
+      document.getElementById('badgeBills').textContent = pendingBills.length;
+      document.getElementById('mOrders').textContent = pendingOrders.length;
+      document.getElementById('mBills').textContent = pendingBills.length;
+      document.getElementById('badgeUsers').textContent = state.users.length;
+      document.getElementById('badgeMenu').textContent = state.menu.length;
+      document.getElementById('badgeOffers').textContent = state.offers.length;
+      document.getElementById('badgeRedemptions').textContent = state.redemptions.filter((r) => r.status !== 'used').length;
+      document.getElementById('badgePool').textContent = activePoolRooms.length;
+
+      // KPIs
+      document.getElementById('kpiTodayOrders').textContent = todayOrders.length;
+      document.getElementById('kpiPendingSub').textContent = `${pendingOrders.length} pending orders`;
+      document.getElementById('kpiTodayEarning').textContent = fmtRs(todayEarning);
+      document.getElementById('kpiTotalEarning').textContent = fmtRs(totalEarning);
+      document.getElementById('kpiTotalOrdersSub').textContent = `${state.orders.length} total orders`;
+      document.getElementById('kpiPendingBills').textContent = pendingBills.length;
+      document.getElementById('kpiPaidBillsSub').textContent = `${paidBills.length} paid bills`;
+      document.getElementById('kpiUsers').textContent = state.users.length;
+      document.getElementById('kpiActiveMenuSub').textContent = `${state.menu.filter((m) => m.available !== false).length} available items`;
+      document.getElementById('kpiPoolRooms').textContent = activePoolRooms.length;
+      document.getElementById('kpiPoolPlayersSub').textContent = `${state.poolProfiles.length} pool players`;
+
+      // Dashboard quick lists
+      const dashOrders = state.orders.slice(0, 4);
+      document.getElementById('dashOrdersList').innerHTML = dashOrders.length
+        ? dashOrders.map(renderOrderCard).join('')
+        : '<div class="empty">Abhi koi order nahi aaya.</div>';
+
+      const dashBills = pendingBills.slice(0, 4);
+      document.getElementById('dashBillsList').innerHTML = dashBills.length
+        ? dashBills.map(renderBillCard).join('')
+        : '<div class="empty">Koi pending bill request nahi hai.</div>';
+
+      // Orders Grid
+      const q = state.orderSearch.trim().toLowerCase();
+      const filteredOrders = state.orders.filter((o) => {
+        if (state.orderFilter !== 'all' && (o.status || 'pending') !== state.orderFilter) return false;
+        if (!q) return true;
+        const itemText = (Array.isArray(o.items) ? o.items : []).map((i) => i.name).join(' ');
+        return `${o.tableName} ${o.customerName} ${o.customNote} ${itemText}`.toLowerCase().includes(q);
+      });
+      document.getElementById('ordersGrid').innerHTML = filteredOrders.length
+        ? filteredOrders.map(renderOrderCard).join('')
+        : '<div class="empty" style="grid-column:1/-1;">Is filter mein koi order nahi mila.</div>';
+
+      // Bills Grid
+      const filteredBills = state.bills.filter((b) => state.billFilter === 'all' || (b.status || 'requested') === state.billFilter);
+      document.getElementById('billsGrid').innerHTML = filteredBills.length
+        ? filteredBills.map(renderBillCard).join('')
+        : '<div class="empty" style="grid-column:1/-1;">Koi bill request nahi mili.</div>';
+
+      // Users
+      const uq = state.userSearch.trim().toLowerCase();
+      const filteredUsers = state.users.filter((u) => !uq || `${u.name} ${u.phone} ${u.email} ${u.city} ${u.preferredTable}`.toLowerCase().includes(uq));
+      document.getElementById('usersTbody').innerHTML = filteredUsers.length
+        ? filteredUsers.map((u) => `
+          <tr>
+            <td><strong>${esc(u.name || 'Unnamed')}</strong><div style="font-size:11px; color:var(--muted);">${fmtTime(u.registeredAt || u.createdAt)}</div></td>
+            <td>${esc(u.phone || '—')}<div style="font-size:11.5px; color:var(--muted);">${esc(u.email || '—')}</div></td>
+            <td>${esc(u.city || '—')}<div style="font-size:11.5px; color:var(--muted);">${esc(u.preferredTable || '')}</div></td>
+            <td>${Number(u.totalOrders || 0)}</td>
+            <td><strong>${fmtRs(u.totalSpent || 0)}</strong></td>
+            <td><span class="table-tag">${Number(u.points || 0)} pts</span></td>
+            <td>
+              <div class="actions">
+                <button class="btn sm success" data-pts-uid="${esc(u.id)}" data-pts-cur="${Number(u.points || 0)}" data-pts-delta="50">+50</button>
+                <button class="btn sm" data-pts-uid="${esc(u.id)}" data-pts-cur="${Number(u.points || 0)}" data-pts-delta="5">+5</button>
+                <button class="btn sm danger" data-pts-uid="${esc(u.id)}" data-pts-cur="${Number(u.points || 0)}" data-pts-delta="-50">-50</button>
+              </div>
+            </td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:26px;">Koi user nahi mila.</td></tr>';
+
+      // Menu
+      const mq = state.menuSearch.trim().toLowerCase();
+      const filteredMenu = state.menu.filter((m) => !mq || `${m.name} ${m.category} ${m.shortDesc}`.toLowerCase().includes(mq));
+      document.getElementById('menuGrid').innerHTML = filteredMenu.length
+        ? filteredMenu.map((m) => {
+          const img = safeImg(m.image);
+          return `
+            <article class="media-card">
+              ${img ? `<img class="media-img" src="${esc(img)}" alt="${esc(m.name)}" loading="lazy" />` : `<div class="media-img" style="display:grid; place-items:center; color:var(--muted); font-size:12px;">No Image</div>`}
+              <div class="media-body">
+                <div style="display:flex; justify-content:space-between; gap:8px; align-items:start;">
+                  <div>
+                    <div class="media-title">${esc(m.name)}</div>
+                    <div style="font-size:11.5px; color:var(--muted);">${esc(m.category)} • ${esc(m.spiceLevel || 'Medium')}</div>
+                  </div>
+                  <span class="status-pill ${m.available !== false ? 'pill-active' : 'pill-off'}">${m.available !== false ? 'ON' : 'OFF'}</span>
+                </div>
+                <div class="media-desc">${esc(m.shortDesc || m.description || '')}</div>
+                <div class="media-foot">
+                  <div class="price-lg" style="font-size:16px;">${fmtRs(m.price)}</div>
+                  <div class="actions">
+                    <button class="btn sm" data-menu-toggle="${esc(m.id)}" data-cur="${m.available !== false ? '1' : '0'}">${m.available !== false ? 'Hide' : 'Show'}</button>
+                    <button class="btn sm info" data-menu-edit="${esc(m.id)}">Edit</button>
+                    <button class="btn sm danger" data-menu-del="${esc(m.id)}">Del</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('')
+        : '<div class="empty" style="grid-column:1/-1;">Koi menu item nahi hai. Upar form se add karein.</div>';
+
+      // Offers
+      document.getElementById('offersGrid').innerHTML = state.offers.length
+        ? state.offers.map((o) => {
+          const img = safeImg(o.image);
+          return `
+            <article class="media-card">
+              ${img ? `<img class="media-img" src="${esc(img)}" alt="${esc(o.title)}" loading="lazy" />` : `<div class="media-img" style="display:grid; place-items:center; color:var(--muted); font-size:12px;">No Image</div>`}
+              <div class="media-body">
+                <div style="display:flex; justify-content:space-between; gap:8px;">
+                  <div>
+                    <div class="media-title">${esc(o.title)}</div>
+                    ${o.discountLabel ? `<div style="font-size:11.5px; color:#fcd34d; font-weight:700;">${esc(o.discountLabel)}</div>` : ''}
+                  </div>
+                  <span class="status-pill ${o.active !== false ? 'pill-active' : 'pill-off'}">${o.active !== false ? 'Active' : 'Off'}</span>
+                </div>
+                <div class="media-desc">${esc(o.description || '')}</div>
+                <div class="media-foot">
+                  <div>
+                    <span class="price-lg" style="font-size:16px;">${fmtRs(o.price)}</span>
+                    ${o.oldPrice ? `<span style="font-size:11.5px; color:var(--muted); text-decoration:line-through; margin-left:6px;">${fmtRs(o.oldPrice)}</span>` : ''}
+                  </div>
+                  <div class="actions">
+                    <button class="btn sm" data-offer-toggle="${esc(o.id)}" data-cur="${o.active !== false ? '1' : '0'}">${o.active !== false ? 'Pause' : 'Start'}</button>
+                    <button class="btn sm info" data-offer-edit="${esc(o.id)}">Edit</button>
+                    <button class="btn sm danger" data-offer-del="${esc(o.id)}">Del</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('')
+        : '<div class="empty" style="grid-column:1/-1;">Koi special offer nahi hai.</div>';
+
+      // Redemptions
+      document.getElementById('redemptionsTbody').innerHTML = state.redemptions.length
+        ? state.redemptions.map((r) => `
+          <tr>
+            <td><span class="table-tag">${esc(r.couponCode || r.id)}</span></td>
+            <td>${esc(r.customerName || 'Guest')}</td>
+            <td>${esc(r.voucherTitle || 'Voucher')}</td>
+            <td>${Number(r.pointsCost || 0)} pts</td>
+            <td>${fmtTime(r.createdAt)}</td>
+            <td><span class="status-pill pill-${esc(r.status || 'active')}">${esc(r.status || 'active')}</span></td>
+            <td>
+              ${r.status !== 'used' ? `<button class="btn sm success" data-redeem-use="${esc(r.id)}">Mark Used</button>` : '<span style="color:var(--muted); font-size:12px;">Done</span>'}
+            </td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:26px;">Abhi koi coupon redeem nahi hua.</td></tr>';
+
+      // Pool Rooms
+      document.getElementById('poolRoomsGrid').innerHTML = state.poolRooms.length
+        ? state.poolRooms.map((r) => {
+          const players = objToArr(r.players);
+          return `
+            <article class="order-card">
+              <div class="order-top">
+                <div>
+                  <div style="font-weight:800;">${esc(r.name || 'Pool Room')}</div>
+                  <div style="font-size:11.5px; color:var(--muted);">${esc(r.mode || '1v1')} • Entry ${Number(r.entryCoins || 0)} • Pot ${Number(r.potCoins || 0)}</div>
+                </div>
+                <span class="status-pill pill-${esc(r.status || 'waiting')}">${esc(r.status || 'waiting')}</span>
+              </div>
+              <div class="items-list">
+                ${players.length ? players.map((p) => `<div class="item-line"><span>${esc(p.name)} ${p.isBot ? '(Bot)' : ''}</span><span>Lv.${Number(p.level || 1)} • ${Number(p.score || 0)} pts</span></div>`).join('') : '<div style="color:var(--muted); font-size:12px;">Empty room</div>'}
+              </div>
+              ${r.winnerName ? `<div class="note-box">Winner: ${esc(r.winnerName)}</div>` : ''}
+            </article>
+          `;
+        }).join('')
+        : '<div class="empty" style="grid-column:1/-1;">Abhi koi online pool room nahi bana.</div>';
+
+      // Pool Players Leaderboard
+      document.getElementById('poolPlayersTbody').innerHTML = state.poolProfiles.length
+        ? state.poolProfiles.slice(0, 40).map((p, i) => `
+          <tr>
+            <td><strong>#${i + 1}</strong></td>
+            <td style="font-family:monospace; font-size:12px;">${esc(p.playerId || p.id)}</td>
+            <td>Lv.${Number(p.level || 1)}</td>
+            <td><span class="table-tag">${Number(p.coins || 0).toLocaleString()}</span></td>
+            <td style="color:#86efac; font-weight:700;">${Number(p.wins || 0)}</td>
+            <td style="color:#fca5a5;">${Number(p.losses || 0)}</td>
+            <td>${Number(p.ballsPotted || 0)}</td>
+            <td>${Number(p.bestStreak || 0)}</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:26px;">Abhi koi pool player record nahi hai.</td></tr>';
+    }
+
+    // Event Wiring
+    document.querySelectorAll('#desktopNav button, #mobileNav button').forEach((btn) => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('[data-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => setTab(btn.dataset.jump));
+    });
+
+    document.getElementById('soundBtnSide').addEventListener('click', () => { state.soundOn = !state.soundOn; syncSoundButtons(); });
+    document.getElementById('soundBtnTop').addEventListener('click', () => { state.soundOn = !state.soundOn; syncSoundButtons(); });
+    document.getElementById('testChimeBtn').addEventListener('click', () => { const prev = state.soundOn; state.soundOn = true; playChime(); state.soundOn = prev; toast('Alert sound test!'); });
+
+    // Order Filters
+    document.querySelectorAll('#orderFilters .chip').forEach((c) => {
+      c.addEventListener('click', () => {
+        state.orderFilter = c.dataset.filter;
+        document.querySelectorAll('#orderFilters .chip').forEach((x) => x.classList.toggle('active', x === c));
+        renderAll();
+      });
+    });
+    document.getElementById('orderSearch').addEventListener('input', (e) => { state.orderSearch = e.target.value; renderAll(); });
+
+    // Bill Filters
+    document.querySelectorAll('#billFilters .chip').forEach((c) => {
+      c.addEventListener('click', () => {
+        state.billFilter = c.dataset.filter;
+        document.querySelectorAll('#billFilters .chip').forEach((x) => x.classList.toggle('active', x === c));
+        renderAll();
+      });
+    });
+
+    document.getElementById('userSearch').addEventListener('input', (e) => { state.userSearch = e.target.value; renderAll(); });
+    document.getElementById('menuSearch').addEventListener('input', (e) => { state.menuSearch = e.target.value; renderAll(); });
+
+    // Delegated Actions
+    document.body.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+
+      try {
+        if (btn.dataset.orderStatus) {
+          const id = btn.dataset.orderStatus;
+          const status = btn.dataset.status;
+          await update(ref(db, `orders/${id}`), { status, updatedAt: Date.now() });
+          toast(`Order marked: ${status.toUpperCase()}`);
+        } else if (btn.dataset.orderDel) {
+          if (confirm('Kya yeh order delete karna hai?')) {
+            await remove(ref(db, `orders/${btn.dataset.orderDel}`));
+            toast('Order delete ho gaya.');
+          }
+        } else if (btn.dataset.billAction) {
+          const id = btn.dataset.billAction;
+          const status = btn.dataset.status;
+          const msgInput = document.querySelector(`[data-bill-msg="${CSS.escape(id)}"]`);
+          const adminMessage = msgInput ? msgInput.value.trim() : '';
+          await update(ref(db, `billRequests/${id}`), { status, adminMessage, updatedAt: Date.now() });
+          if (status === 'paid') {
+            const bill = state.bills.find((x) => x.id === id);
+            if (bill && Array.isArray(bill.orderIds)) {
+              for (const oid of bill.orderIds) {
+                await update(ref(db, `orders/${oid}`), { status: 'served', updatedAt: Date.now() });
+              }
+            }
+          }
+          toast(`Bill status updated: ${status.toUpperCase()}`);
+        } else if (btn.dataset.billDel) {
+          if (confirm('Kya yeh bill request delete karni hai?')) {
+            await remove(ref(db, `billRequests/${btn.dataset.billDel}`));
+            toast('Bill request delete ho gayi.');
+          }
+        } else if (btn.dataset.ptsUid) {
+          const uid = btn.dataset.ptsUid;
+          const next = Math.max(0, Number(btn.dataset.ptsCur || 0) + Number(btn.dataset.ptsDelta || 0));
+          await update(ref(db, `users/${uid}`), { points: next });
+          toast(`User points updated: ${next}`);
+        } else if (btn.dataset.menuToggle) {
+          const id = btn.dataset.menuToggle;
+          const available = btn.dataset.cur !== '1';
+          await update(ref(db, `menu/${id}`), { available });
+          toast(available ? 'Menu item ON kar diya.' : 'Menu item hide kar diya.');
+        } else if (btn.dataset.menuEdit) {
+          const m = state.menu.find((x) => x.id === btn.dataset.menuEdit);
+          if (!m) return;
+          document.getElementById('menuId').value = m.id;
+          document.getElementById('menuName').value = m.name || '';
+          document.getElementById('menuPrice').value = m.price ?? '';
+          document.getElementById('menuCategory').value = m.category || 'Kababs';
+          document.getElementById('menuSpice').value = m.spiceLevel || 'Medium';
+          document.getElementById('menuShort').value = m.shortDesc || '';
+          document.getElementById('menuServing').value = m.servingNote || '';
+          document.getElementById('menuSort').value = m.sortOrder ?? '';
+          document.getElementById('menuImage').value = m.image || '';
+          document.getElementById('menuDesc').value = m.description || '';
+          document.getElementById('menuAvailable').checked = m.available !== false;
+          document.getElementById('menuFormTitle').textContent = 'Menu Item Edit Karein';
+          document.getElementById('menuSaveBtn').textContent = 'Update Menu Item';
+          document.getElementById('menuCancelEdit').style.display = 'inline-flex';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (btn.dataset.menuDel) {
+          if (confirm('Kya yeh menu item delete karna hai?')) {
+            await remove(ref(db, `menu/${btn.dataset.menuDel}`));
+            toast('Menu item delete ho gaya.');
+          }
+        } else if (btn.dataset.offerToggle) {
+          const id = btn.dataset.offerToggle;
+          const active = btn.dataset.cur !== '1';
+          await update(ref(db, `offers/${id}`), { active });
+          toast(active ? 'Offer active ho gayi.' : 'Offer pause ho gayi.');
+        } else if (btn.dataset.offerEdit) {
+          const o = state.offers.find((x) => x.id === btn.dataset.offerEdit);
+          if (!o) return;
+          document.getElementById('offerId').value = o.id;
+          document.getElementById('offerTitle').value = o.title || '';
+          document.getElementById('offerPrice').value = o.price ?? '';
+          document.getElementById('offerOldPrice').value = o.oldPrice ?? '';
+          document.getElementById('offerLabel').value = o.discountLabel || '';
+          document.getElementById('offerImage').value = o.image || '';
+          document.getElementById('offerDesc').value = o.description || '';
+          document.getElementById('offerActive').checked = o.active !== false;
+          document.getElementById('offerFormTitle').textContent = 'Offer Edit Karein';
+          document.getElementById('offerSaveBtn').textContent = 'Update Offer';
+          document.getElementById('offerCancelEdit').style.display = 'inline-flex';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (btn.dataset.offerDel) {
+          if (confirm('Kya yeh offer delete karni hai?')) {
+            await remove(ref(db, `offers/${btn.dataset.offerDel}`));
+            toast('Offer delete ho gayi.');
+          }
+        } else if (btn.dataset.redeemUse) {
+          await update(ref(db, `redemptions/${btn.dataset.redeemUse}`), { status: 'used' });
+          toast('Coupon marked as USED.');
+        }
+      } catch (err) {
+        toast('Error: ' + (err?.message || 'Action fail ho gaya'));
+      }
+    });
+
+    // Menu Form Submit
+    function resetMenuForm() {
+      document.getElementById('menuForm').reset();
+      document.getElementById('menuId').value = '';
+      document.getElementById('menuAvailable').checked = true;
+      document.getElementById('menuFormTitle').textContent = 'Naya Menu Item Add Karein';
+      document.getElementById('menuSaveBtn').textContent = 'Menu Item Save Karein';
+      document.getElementById('menuCancelEdit').style.display = 'none';
+    }
+    document.getElementById('menuCancelEdit').addEventListener('click', resetMenuForm);
+    document.getElementById('menuForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('menuId').value;
+      const payload = {
+        name: document.getElementById('menuName').value.trim(),
+        price: Number(document.getElementById('menuPrice').value || 0),
+        category: document.getElementById('menuCategory').value,
+        spiceLevel: document.getElementById('menuSpice').value,
+        shortDesc: document.getElementById('menuShort').value.trim(),
+        servingNote: document.getElementById('menuServing').value.trim(),
+        sortOrder: Number(document.getElementById('menuSort').value || 99),
+        image: document.getElementById('menuImage').value.trim(),
+        description: document.getElementById('menuDesc').value.trim(),
+        available: document.getElementById('menuAvailable').checked,
+      };
+      if (!payload.name) return;
+      try {
+        if (id) {
+          await update(ref(db, `menu/${id}`), payload);
+          toast('Menu item update ho gaya!');
+        } else {
+          await set(push(ref(db, 'menu')), payload);
+          toast('Naya menu item add ho gaya!');
+        }
+        resetMenuForm();
+      } catch (err) {
+        toast('Error: ' + (err?.message || 'Save fail'));
+      }
+    });
+
+    // Offer Form Submit
+    function resetOfferForm() {
+      document.getElementById('offerForm').reset();
+      document.getElementById('offerId').value = '';
+      document.getElementById('offerActive').checked = true;
+      document.getElementById('offerFormTitle').textContent = 'Nayi Special Offer Add Karein';
+      document.getElementById('offerSaveBtn').textContent = 'Offer Save Karein';
+      document.getElementById('offerCancelEdit').style.display = 'none';
+    }
+    document.getElementById('offerCancelEdit').addEventListener('click', resetOfferForm);
+    document.getElementById('offerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('offerId').value;
+      const oldPriceVal = document.getElementById('offerOldPrice').value;
+      const payload = {
+        title: document.getElementById('offerTitle').value.trim(),
+        price: Number(document.getElementById('offerPrice').value || 0),
+        discountLabel: document.getElementById('offerLabel').value.trim(),
+        image: document.getElementById('offerImage').value.trim(),
+        description: document.getElementById('offerDesc').value.trim(),
+        active: document.getElementById('offerActive').checked,
+      };
+      if (oldPriceVal !== '') payload.oldPrice = Number(oldPriceVal);
+      if (!payload.title) return;
+      try {
+        if (id) {
+          await update(ref(db, `offers/${id}`), payload);
+          toast('Offer update ho gayi!');
+        } else {
+          payload.createdAt = Date.now();
+          await set(push(ref(db, 'offers')), payload);
+          toast('Nayi offer add ho gayi!');
+        }
+        resetOfferForm();
+      } catch (err) {
+        toast('Error: ' + (err?.message || 'Save fail'));
+      }
+    });
+
+    // Export Orders CSV
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [
+        ['Order ID', 'Date', 'Table', 'Customer', 'Status', 'Total (Rs.)', 'Items', 'Custom Note'].map(csvCell).join(','),
+        ...state.orders.map((o) => {
+          const items = (Array.isArray(o.items) ? o.items : []).map((i) => `${i.quantity}x ${i.name}`).join('; ');
+          return [o.id, fmtTime(o.createdAt), o.tableName, o.customerName, o.status, o.totalAmount, items, o.customNote].map(csvCell).join(',');
+        }),
+      ];
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `kabab-ul-waqar-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast('Orders CSV export ho gayi!');
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
