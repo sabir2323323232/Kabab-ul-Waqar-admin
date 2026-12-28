@@ -38,11 +38,114 @@
       overflow-x: hidden;
     }
 
+    /* Lock Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, rgba(234, 88, 12, 0.22), transparent 46%),
+                  radial-gradient(circle at bottom right, rgba(245, 158, 11, 0.12), transparent 42%),
+                  var(--bg);
+      z-index: 200;
+    }
+    .lock-screen.hidden { display: none; }
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, #1d1714, #14100e);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 22px;
+      padding: 30px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+    .lock-logo {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 28px;
+      color: #16100b;
+      box-shadow: 0 12px 26px rgba(234, 88, 12, 0.4);
+    }
+    .lock-card h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+    .lock-card p { font-size: 13px; color: var(--muted); margin: 5px 0 22px; }
+    .pw-wrap { position: relative; margin-bottom: 12px; }
+    .pw-wrap input {
+      padding: 13px 64px 13px 14px;
+      font-size: 15px;
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: var(--surface-3);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pw-toggle:hover { color: var(--text); }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .remember-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .lock-err {
+      min-height: 20px;
+      font-size: 12.5px;
+      color: #fca5a5;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .lock-btn {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #16100b;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.35);
+      transition: 0.15s ease;
+    }
+    .lock-btn:hover { filter: brightness(1.08); }
+    .shake { animation: shake 0.32s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    /* App Layout */
     .app {
       display: grid;
       grid-template-columns: 250px 1fr;
       min-height: 100vh;
     }
+    .app.locked { display: none; }
 
     /* Sidebar */
     .sidebar {
@@ -81,11 +184,7 @@
     .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
     .brand p { font-size: 11px; color: var(--muted); }
 
-    .nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
     .nav button {
       width: 100%;
       border: 0;
@@ -163,7 +262,6 @@
     }
     .topbar h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
     .topbar p { font-size: 13px; color: var(--muted); margin-top: 2px; }
-
     .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .btn {
@@ -394,7 +492,6 @@
     .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; padding-top: 22px; }
     .checkbox-row input { width: 17px; height: 17px; accent-color: var(--accent); }
 
-    /* Tabs Visibility */
     .section { display: none; }
     .section.active { display: block; }
 
@@ -469,8 +566,27 @@
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Desktop Sidebar -->
+  <!-- PASSWORD LOCK SCREEN -->
+  <div class="lock-screen" id="lockScreen">
+    <form class="lock-card" id="lockForm" autocomplete="off">
+      <div class="lock-logo">K</div>
+      <h1>Kabab ul Waqar Admin</h1>
+      <p>Admin panel kholne ke liye password darj karein</p>
+      <div class="pw-wrap">
+        <input id="lockPassword" type="password" placeholder="Admin Password" autofocus required />
+        <button type="button" class="pw-toggle" id="pwToggleBtn">Show</button>
+      </div>
+      <label class="remember-row">
+        <input type="checkbox" id="rememberCheck" />
+        <span>Is device par unlocked rakhein</span>
+      </label>
+      <div class="lock-err" id="lockErr"></div>
+      <button type="submit" class="lock-btn">Unlock Admin Panel</button>
+    </form>
+  </div>
+
+  <!-- MAIN ADMIN APP (HIDDEN UNTIL UNLOCKED) -->
+  <div class="app locked" id="adminApp">
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-logo">K</div>
@@ -498,10 +614,10 @@
         </div>
         <div style="color:var(--muted); font-size:11px;">Project: sabi-3ea84</div>
         <button class="btn sm" id="soundBtnSide">Sound Alert: ON</button>
+        <button class="btn sm danger" id="lockBtnSide">Lock / Logout</button>
       </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="main">
       <header class="topbar">
         <div>
@@ -512,6 +628,7 @@
           <button class="btn sm" id="soundBtnTop">Alert Sound: ON</button>
           <button class="btn sm" id="testChimeBtn">Test Sound</button>
           <button class="btn sm primary" id="exportBtn">Export Orders CSV</button>
+          <button class="btn sm danger" id="lockBtnTop">Lock</button>
         </div>
       </header>
 
@@ -763,7 +880,7 @@
   </div>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="mobile-bar" id="mobileNav">
+  <nav class="mobile-bar" id="mobileNav" style="display:none;">
     <button data-tab="dashboard" class="active">Dashboard</button>
     <button data-tab="orders">Orders (<span id="mOrders">0</span>)</button>
     <button data-tab="bills">Bills (<span id="mBills">0</span>)</button>
@@ -788,6 +905,25 @@
       remove,
     } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
+    // ===== ADMIN PASSWORD GATE =====
+    const ADMIN_PASSWORD = 'kabab1122';
+    const AUTH_KEY = 'kuw_admin_unlocked_v1';
+
+    const lockScreen = document.getElementById('lockScreen');
+    const lockForm = document.getElementById('lockForm');
+    const lockPassword = document.getElementById('lockPassword');
+    const lockErr = document.getElementById('lockErr');
+    const rememberCheck = document.getElementById('rememberCheck');
+    const adminApp = document.getElementById('adminApp');
+    const mobileNav = document.getElementById('mobileNav');
+
+    document.getElementById('pwToggleBtn').addEventListener('click', (e) => {
+      const showing = lockPassword.type === 'text';
+      lockPassword.type = showing ? 'password' : 'text';
+      e.target.textContent = showing ? 'Show' : 'Hide';
+      lockPassword.focus();
+    });
+
     const firebaseConfig = {
       apiKey: 'AIzaSyC0ufsDkglGIXuU8Tj3wg4-yexoI6oxBm4',
       authDomain: 'sabi-3ea84.firebaseapp.com',
@@ -799,10 +935,10 @@
       measurementId: 'G-837LHT24Y3',
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    let db = null;
+    let unsubs = [];
+    let syncStarted = false;
 
-    // State
     const state = {
       tab: 'dashboard',
       soundOn: true,
@@ -836,7 +972,6 @@
       pool: ['8 Ball Pool Live', 'Online rooms aur players leaderboard monitor karein'],
     };
 
-    // Helpers
     const esc = (v) => String(v ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -846,8 +981,7 @@
 
     const safeImg = (url) => {
       const s = String(url ?? '').trim();
-      if (/^(https?:\/\/|data:image\/)/i.test(s)) return s;
-      return '';
+      return /^(https?:\/\/|data:image\/)/i.test(s) ? s : '';
     };
 
     const fmtRs = (n) => 'Rs. ' + Number(n || 0).toLocaleString('en-PK');
@@ -865,7 +999,6 @@
         && d.getMonth() === now.getMonth()
         && d.getDate() === now.getDate();
     };
-
     const objToArr = (val) => {
       if (!val || typeof val !== 'object') return [];
       return Object.entries(val).map(([id, item]) => ({ id, ...(item || {}) }));
@@ -885,8 +1018,7 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
-        const notes = [660, 880, 1046];
-        notes.forEach((freq, i) => {
+        [660, 880, 1046].forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
@@ -921,75 +1053,125 @@
       document.getElementById('pageSub').textContent = sub;
     }
 
-    // Connection Monitor
-    onValue(ref(db, '.info/connected'), (snap) => {
-      const ok = snap.val() === true;
-      const dot = document.getElementById('connDot');
-      const txt = document.getElementById('connText');
-      dot.className = ok ? 'dot live' : 'dot err';
-      txt.textContent = ok ? 'Firebase Live' : 'Reconnecting...';
-    });
+    function unlockAdmin() {
+      lockScreen.classList.add('hidden');
+      adminApp.classList.remove('locked');
+      mobileNav.style.display = '';
+      startFirebaseSync();
+      renderAll();
+    }
 
-    // Firebase Subscriptions
-    onValue(ref(db, 'orders'), (snap) => {
-      const list = objToArr(snap.val()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-      if (state.ordersLoadedOnce) {
-        const fresh = list.filter((o) => !state.knownOrderIds.has(o.id));
-        if (fresh.length > 0) {
-          playChime();
-          fresh.slice(0, 2).forEach((o) => toast(`Naya Order! ${o.tableName || 'Table'} — ${fmtRs(o.totalAmount)}`));
+    function lockAdmin() {
+      sessionStorage.removeItem(AUTH_KEY);
+      localStorage.removeItem(AUTH_KEY);
+      unsubs.forEach((fn) => { try { fn(); } catch (_) {} });
+      unsubs = [];
+      syncStarted = false;
+      lockPassword.value = '';
+      lockErr.textContent = '';
+      adminApp.classList.add('locked');
+      mobileNav.style.display = 'none';
+      lockScreen.classList.remove('hidden');
+      lockPassword.focus();
+    }
+
+    lockForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (lockPassword.value === ADMIN_PASSWORD) {
+        if (rememberCheck.checked) {
+          localStorage.setItem(AUTH_KEY, '1');
+        } else {
+          sessionStorage.setItem(AUTH_KEY, '1');
         }
+        lockErr.textContent = '';
+        unlockAdmin();
+      } else {
+        lockErr.textContent = 'Galat password! Dobara koshish karein.';
+        const card = lockForm;
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        lockPassword.select();
       }
-      state.knownOrderIds = new Set(list.map((o) => o.id));
-      state.ordersLoadedOnce = true;
-      state.orders = list;
-      renderAll();
     });
 
-    onValue(ref(db, 'billRequests'), (snap) => {
-      const list = objToArr(snap.val()).sort((a, b) => Number(b.requestedAt || b.updatedAt || 0) - Number(a.requestedAt || a.updatedAt || 0));
-      if (state.billsLoadedOnce) {
-        const fresh = list.filter((b) => !state.knownBillIds.has(b.id));
-        if (fresh.length > 0) {
-          playChime();
-          fresh.slice(0, 2).forEach((b) => toast(`Bill Request! ${b.tableName || 'Table'} — ${fmtRs(b.totalAmount)}`));
+    document.getElementById('lockBtnSide').addEventListener('click', lockAdmin);
+    document.getElementById('lockBtnTop').addEventListener('click', lockAdmin);
+
+    function startFirebaseSync() {
+      if (syncStarted) return;
+      syncStarted = true;
+      if (!db) {
+        const app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+      }
+
+      unsubs.push(onValue(ref(db, '.info/connected'), (snap) => {
+        const ok = snap.val() === true;
+        document.getElementById('connDot').className = ok ? 'dot live' : 'dot err';
+        document.getElementById('connText').textContent = ok ? 'Firebase Live' : 'Reconnecting...';
+      }));
+
+      unsubs.push(onValue(ref(db, 'orders'), (snap) => {
+        const list = objToArr(snap.val()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        if (state.ordersLoadedOnce) {
+          const fresh = list.filter((o) => !state.knownOrderIds.has(o.id));
+          if (fresh.length > 0) {
+            playChime();
+            fresh.slice(0, 2).forEach((o) => toast(`Naya Order! ${o.tableName || 'Table'} — ${fmtRs(o.totalAmount)}`));
+          }
         }
-      }
-      state.knownBillIds = new Set(list.map((b) => b.id));
-      state.billsLoadedOnce = true;
-      state.bills = list;
-      renderAll();
-    });
+        state.knownOrderIds = new Set(list.map((o) => o.id));
+        state.ordersLoadedOnce = true;
+        state.orders = list;
+        renderAll();
+      }));
 
-    onValue(ref(db, 'users'), (snap) => {
-      state.users = objToArr(snap.val()).sort((a, b) => Number(b.registeredAt || b.createdAt || 0) - Number(a.registeredAt || a.createdAt || 0));
-      renderAll();
-    });
+      unsubs.push(onValue(ref(db, 'billRequests'), (snap) => {
+        const list = objToArr(snap.val()).sort((a, b) => Number(b.requestedAt || b.updatedAt || 0) - Number(a.requestedAt || a.updatedAt || 0));
+        if (state.billsLoadedOnce) {
+          const fresh = list.filter((b) => !state.knownBillIds.has(b.id));
+          if (fresh.length > 0) {
+            playChime();
+            fresh.slice(0, 2).forEach((b) => toast(`Bill Request! ${b.tableName || 'Table'} — ${fmtRs(b.totalAmount)}`));
+          }
+        }
+        state.knownBillIds = new Set(list.map((b) => b.id));
+        state.billsLoadedOnce = true;
+        state.bills = list;
+        renderAll();
+      }));
 
-    onValue(ref(db, 'menu'), (snap) => {
-      state.menu = objToArr(snap.val()).sort((a, b) => Number(a.sortOrder ?? 999) - Number(b.sortOrder ?? 999));
-      renderAll();
-    });
+      unsubs.push(onValue(ref(db, 'users'), (snap) => {
+        state.users = objToArr(snap.val()).sort((a, b) => Number(b.registeredAt || b.createdAt || 0) - Number(a.registeredAt || a.createdAt || 0));
+        renderAll();
+      }));
 
-    onValue(ref(db, 'offers'), (snap) => {
-      state.offers = objToArr(snap.val()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-      renderAll();
-    });
+      unsubs.push(onValue(ref(db, 'menu'), (snap) => {
+        state.menu = objToArr(snap.val()).sort((a, b) => Number(a.sortOrder ?? 999) - Number(b.sortOrder ?? 999));
+        renderAll();
+      }));
 
-    onValue(ref(db, 'redemptions'), (snap) => {
-      state.redemptions = objToArr(snap.val()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-      renderAll();
-    });
+      unsubs.push(onValue(ref(db, 'offers'), (snap) => {
+        state.offers = objToArr(snap.val()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        renderAll();
+      }));
 
-    onValue(ref(db, 'poolRooms'), (snap) => {
-      state.poolRooms = objToArr(snap.val()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-      renderAll();
-    });
+      unsubs.push(onValue(ref(db, 'redemptions'), (snap) => {
+        state.redemptions = objToArr(snap.val()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        renderAll();
+      }));
 
-    onValue(ref(db, 'poolProfiles'), (snap) => {
-      state.poolProfiles = objToArr(snap.val()).sort((a, b) => (Number(b.wins || 0) - Number(a.wins || 0)) || (Number(b.coins || 0) - Number(a.coins || 0)));
-      renderAll();
-    });
+      unsubs.push(onValue(ref(db, 'poolRooms'), (snap) => {
+        state.poolRooms = objToArr(snap.val()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        renderAll();
+      }));
+
+      unsubs.push(onValue(ref(db, 'poolProfiles'), (snap) => {
+        state.poolProfiles = objToArr(snap.val()).sort((a, b) => (Number(b.wins || 0) - Number(a.wins || 0)) || (Number(b.coins || 0) - Number(a.coins || 0)));
+        renderAll();
+      }));
+    }
 
     // Renderers
     function renderOrderCard(o) {
@@ -1065,7 +1247,6 @@
       const paidBills = state.bills.filter((b) => b.status === 'paid');
       const activePoolRooms = state.poolRooms.filter((r) => r.status !== 'finished');
 
-      // Badges
       document.getElementById('badgeOrders').textContent = pendingOrders.length;
       document.getElementById('badgeBills').textContent = pendingBills.length;
       document.getElementById('mOrders').textContent = pendingOrders.length;
@@ -1076,7 +1257,6 @@
       document.getElementById('badgeRedemptions').textContent = state.redemptions.filter((r) => r.status !== 'used').length;
       document.getElementById('badgePool').textContent = activePoolRooms.length;
 
-      // KPIs
       document.getElementById('kpiTodayOrders').textContent = todayOrders.length;
       document.getElementById('kpiPendingSub').textContent = `${pendingOrders.length} pending orders`;
       document.getElementById('kpiTodayEarning').textContent = fmtRs(todayEarning);
@@ -1089,7 +1269,6 @@
       document.getElementById('kpiPoolRooms').textContent = activePoolRooms.length;
       document.getElementById('kpiPoolPlayersSub').textContent = `${state.poolProfiles.length} pool players`;
 
-      // Dashboard quick lists
       const dashOrders = state.orders.slice(0, 4);
       document.getElementById('dashOrdersList').innerHTML = dashOrders.length
         ? dashOrders.map(renderOrderCard).join('')
@@ -1100,7 +1279,6 @@
         ? dashBills.map(renderBillCard).join('')
         : '<div class="empty">Koi pending bill request nahi hai.</div>';
 
-      // Orders Grid
       const q = state.orderSearch.trim().toLowerCase();
       const filteredOrders = state.orders.filter((o) => {
         if (state.orderFilter !== 'all' && (o.status || 'pending') !== state.orderFilter) return false;
@@ -1112,13 +1290,11 @@
         ? filteredOrders.map(renderOrderCard).join('')
         : '<div class="empty" style="grid-column:1/-1;">Is filter mein koi order nahi mila.</div>';
 
-      // Bills Grid
       const filteredBills = state.bills.filter((b) => state.billFilter === 'all' || (b.status || 'requested') === state.billFilter);
       document.getElementById('billsGrid').innerHTML = filteredBills.length
         ? filteredBills.map(renderBillCard).join('')
         : '<div class="empty" style="grid-column:1/-1;">Koi bill request nahi mili.</div>';
 
-      // Users
       const uq = state.userSearch.trim().toLowerCase();
       const filteredUsers = state.users.filter((u) => !uq || `${u.name} ${u.phone} ${u.email} ${u.city} ${u.preferredTable}`.toLowerCase().includes(uq));
       document.getElementById('usersTbody').innerHTML = filteredUsers.length
@@ -1141,7 +1317,6 @@
         `).join('')
         : '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:26px;">Koi user nahi mila.</td></tr>';
 
-      // Menu
       const mq = state.menuSearch.trim().toLowerCase();
       const filteredMenu = state.menu.filter((m) => !mq || `${m.name} ${m.category} ${m.shortDesc}`.toLowerCase().includes(mq));
       document.getElementById('menuGrid').innerHTML = filteredMenu.length
@@ -1173,7 +1348,6 @@
         }).join('')
         : '<div class="empty" style="grid-column:1/-1;">Koi menu item nahi hai. Upar form se add karein.</div>';
 
-      // Offers
       document.getElementById('offersGrid').innerHTML = state.offers.length
         ? state.offers.map((o) => {
           const img = safeImg(o.image);
@@ -1206,7 +1380,6 @@
         }).join('')
         : '<div class="empty" style="grid-column:1/-1;">Koi special offer nahi hai.</div>';
 
-      // Redemptions
       document.getElementById('redemptionsTbody').innerHTML = state.redemptions.length
         ? state.redemptions.map((r) => `
           <tr>
@@ -1216,14 +1389,11 @@
             <td>${Number(r.pointsCost || 0)} pts</td>
             <td>${fmtTime(r.createdAt)}</td>
             <td><span class="status-pill pill-${esc(r.status || 'active')}">${esc(r.status || 'active')}</span></td>
-            <td>
-              ${r.status !== 'used' ? `<button class="btn sm success" data-redeem-use="${esc(r.id)}">Mark Used</button>` : '<span style="color:var(--muted); font-size:12px;">Done</span>'}
-            </td>
+            <td>${r.status !== 'used' ? `<button class="btn sm success" data-redeem-use="${esc(r.id)}">Mark Used</button>` : '<span style="color:var(--muted); font-size:12px;">Done</span>'}</td>
           </tr>
         `).join('')
         : '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:26px;">Abhi koi coupon redeem nahi hua.</td></tr>';
 
-      // Pool Rooms
       document.getElementById('poolRoomsGrid').innerHTML = state.poolRooms.length
         ? state.poolRooms.map((r) => {
           const players = objToArr(r.players);
@@ -1245,7 +1415,6 @@
         }).join('')
         : '<div class="empty" style="grid-column:1/-1;">Abhi koi online pool room nahi bana.</div>';
 
-      // Pool Players Leaderboard
       document.getElementById('poolPlayersTbody').innerHTML = state.poolProfiles.length
         ? state.poolProfiles.slice(0, 40).map((p, i) => `
           <tr>
@@ -1262,7 +1431,7 @@
         : '<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:26px;">Abhi koi pool player record nahi hai.</td></tr>';
     }
 
-    // Event Wiring
+    // UI Events
     document.querySelectorAll('#desktopNav button, #mobileNav button').forEach((btn) => {
       btn.addEventListener('click', () => setTab(btn.dataset.tab));
     });
@@ -1274,7 +1443,6 @@
     document.getElementById('soundBtnTop').addEventListener('click', () => { state.soundOn = !state.soundOn; syncSoundButtons(); });
     document.getElementById('testChimeBtn').addEventListener('click', () => { const prev = state.soundOn; state.soundOn = true; playChime(); state.soundOn = prev; toast('Alert sound test!'); });
 
-    // Order Filters
     document.querySelectorAll('#orderFilters .chip').forEach((c) => {
       c.addEventListener('click', () => {
         state.orderFilter = c.dataset.filter;
@@ -1284,7 +1452,6 @@
     });
     document.getElementById('orderSearch').addEventListener('input', (e) => { state.orderSearch = e.target.value; renderAll(); });
 
-    // Bill Filters
     document.querySelectorAll('#billFilters .chip').forEach((c) => {
       c.addEventListener('click', () => {
         state.billFilter = c.dataset.filter;
@@ -1296,17 +1463,14 @@
     document.getElementById('userSearch').addEventListener('input', (e) => { state.userSearch = e.target.value; renderAll(); });
     document.getElementById('menuSearch').addEventListener('input', (e) => { state.menuSearch = e.target.value; renderAll(); });
 
-    // Delegated Actions
     document.body.addEventListener('click', async (e) => {
       const btn = e.target.closest('button');
-      if (!btn) return;
+      if (!btn || !db) return;
 
       try {
         if (btn.dataset.orderStatus) {
-          const id = btn.dataset.orderStatus;
-          const status = btn.dataset.status;
-          await update(ref(db, `orders/${id}`), { status, updatedAt: Date.now() });
-          toast(`Order marked: ${status.toUpperCase()}`);
+          await update(ref(db, `orders/${btn.dataset.orderStatus}`), { status: btn.dataset.status, updatedAt: Date.now() });
+          toast(`Order marked: ${btn.dataset.status.toUpperCase()}`);
         } else if (btn.dataset.orderDel) {
           if (confirm('Kya yeh order delete karna hai?')) {
             await remove(ref(db, `orders/${btn.dataset.orderDel}`));
@@ -1333,14 +1497,12 @@
             toast('Bill request delete ho gayi.');
           }
         } else if (btn.dataset.ptsUid) {
-          const uid = btn.dataset.ptsUid;
           const next = Math.max(0, Number(btn.dataset.ptsCur || 0) + Number(btn.dataset.ptsDelta || 0));
-          await update(ref(db, `users/${uid}`), { points: next });
+          await update(ref(db, `users/${btn.dataset.ptsUid}`), { points: next });
           toast(`User points updated: ${next}`);
         } else if (btn.dataset.menuToggle) {
-          const id = btn.dataset.menuToggle;
           const available = btn.dataset.cur !== '1';
-          await update(ref(db, `menu/${id}`), { available });
+          await update(ref(db, `menu/${btn.dataset.menuToggle}`), { available });
           toast(available ? 'Menu item ON kar diya.' : 'Menu item hide kar diya.');
         } else if (btn.dataset.menuEdit) {
           const m = state.menu.find((x) => x.id === btn.dataset.menuEdit);
@@ -1366,9 +1528,8 @@
             toast('Menu item delete ho gaya.');
           }
         } else if (btn.dataset.offerToggle) {
-          const id = btn.dataset.offerToggle;
           const active = btn.dataset.cur !== '1';
-          await update(ref(db, `offers/${id}`), { active });
+          await update(ref(db, `offers/${btn.dataset.offerToggle}`), { active });
           toast(active ? 'Offer active ho gayi.' : 'Offer pause ho gayi.');
         } else if (btn.dataset.offerEdit) {
           const o = state.offers.find((x) => x.id === btn.dataset.offerEdit);
@@ -1399,7 +1560,6 @@
       }
     });
 
-    // Menu Form Submit
     function resetMenuForm() {
       document.getElementById('menuForm').reset();
       document.getElementById('menuId').value = '';
@@ -1411,6 +1571,7 @@
     document.getElementById('menuCancelEdit').addEventListener('click', resetMenuForm);
     document.getElementById('menuForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!db) return;
       const id = document.getElementById('menuId').value;
       const payload = {
         name: document.getElementById('menuName').value.trim(),
@@ -1439,7 +1600,6 @@
       }
     });
 
-    // Offer Form Submit
     function resetOfferForm() {
       document.getElementById('offerForm').reset();
       document.getElementById('offerId').value = '';
@@ -1451,6 +1611,7 @@
     document.getElementById('offerCancelEdit').addEventListener('click', resetOfferForm);
     document.getElementById('offerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!db) return;
       const id = document.getElementById('offerId').value;
       const oldPriceVal = document.getElementById('offerOldPrice').value;
       const payload = {
@@ -1478,7 +1639,6 @@
       }
     });
 
-    // Export Orders CSV
     document.getElementById('exportBtn').addEventListener('click', () => {
       const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const rows = [
@@ -1497,7 +1657,10 @@
       toast('Orders CSV export ho gayi!');
     });
 
-    renderAll();
+    // Auto-unlock only if already authenticated in this session/device
+    if (sessionStorage.getItem(AUTH_KEY) === '1' || localStorage.getItem(AUTH_KEY) === '1') {
+      unlockAdmin();
+    }
   </script>
 </body>
 </html>
